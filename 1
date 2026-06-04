@@ -1,0 +1,121 @@
+flowchart TB
+    %% Pengaturan Gaya / Styling
+    classDef default fill:#f9f9f9,stroke:#333,stroke-width:1px;
+    classDef phase fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,font-weight:bold;
+    classDef fin fill:#fff3e0,stroke:#f57c00,stroke-width:2px;
+    classDef decision fill:#fff9c4,stroke:#fbc02d,stroke-width:2px;
+    classDef endpoint fill:#ffebee,stroke:#c62828,stroke-width:2px;
+
+    %% KOLOM 1: MARKETING & SALES
+    subgraph Swimlane_Marketing [Marketing & Sales]
+        MKT1[Fase 1: Riset Produsen & <br>Vendor Alkes Internasional]
+        MKT2[Fase 5: Pitching, Live Demo <br>& Pengelolaan E-Katalog/LKPP]
+    end
+
+    %% KOLOM 2: REGULATORY (PROSES PENDUKUNG DETAIL)
+    subgraph Swimlane_Regulatory [Regulatory & Compliance]
+        REG1[Evaluasi Sertifikasi Pabrik <br> ISO 13485 / CE / FDA]
+        REG2[Fase 3: Registrasi Regulasi <br>Serah Dokumen ke Kemenkes RI]
+        REG3[Izin Edar Resmi Terbit <br> Marketing Authorization]
+    end
+
+    %% KOLOM 3: PURCHASING
+    subgraph Swimlane_Purchasing [Purchasing / Pengadaan]
+        PUR1[Negosiasi Harga, MOQ & <br>Sole Distributor Agreement]
+        PUR2[Fase 2: Penerbitan PO <br>Unit Sampel / Prototipe]
+        PUR3[Fase 4: Penerbitan PO Massal <br> Bulk Order]
+        PUR4[Proses Klaim Retur <br>ke Prinsipal]
+    end
+
+    %% KOLOM 4: FINANCE & ACCOUNTING (PENAMBAHAN BARU)
+    subgraph Swimlane_Finance [Finance & Accounting]
+        FIN1[Pembayaran Unit Sampel <br>& Logistik Internasional]:::fin
+        FIN2[Pembayaran PNBP <br>Registrasi Kemenkes]:::fin
+        FIN3[Pembayaran DP/Full ke Prinsipal <br>& Pajak Impor / Bea Masuk]:::fin
+        FIN4[Verifikasi Batas Kredit <br>Pelanggan / Credit Analysis]:::fin
+        FIN5[Terima Dokumen BAST, <br>Terbitkan Invoice & Faktur Pajak]:::fin
+        FIN6([Status: Order Finished <br>& Rekonsiliasi Bank]):::endpoint
+    end
+
+    %% KOLOM 5: PRINSIPAL / SUPPLIER
+    subgraph Swimlane_Principal [Prinsipal / Supplier Luar Negeri]
+        PRN1[Kirim Unit Sampel]
+        PRN2[Proses & Kirim <br>Barang Komersial Massal]
+        PRN3[Terima Produk Retur]
+    end
+
+    %% KOLOM 6: GUDANG & LOGISTIK
+    subgraph Swimlane_Gudang [Gudang / Warehousing]
+        GDG1[Customs Clearance & <br>Penerimaan Barang Masuk]
+        GDG2[Penyimpanan Stok <br>Sesuai Standar CDAKB]
+        GDG3[Pemindahan Barang ke <br>Area Inspeksi / Karantina]
+        GDG4[Fase 7: Pengemasan & <br>Pengiriman Standar CDAKB]
+    end
+
+    %% KOLOM 7: TEKNIS / ELEKTROMEDIS
+    subgraph Swimlane_Teknis [Teknis / Biomedical Engineers]
+        TKN1[Benchmark & Build Quality <br>Test Unit Sampel]
+        TKN2{Sampel Lolos <br>Standar?}:::decision
+        TKN3[Fase 6: Unboxing & <br>Incoming QC / Safety Check]
+        TKN4{QC Lolos?}:::decision
+        TKN5[Perakitan, Kalibrasi <br>& Uji Fungsi / Commissioning]
+        TKN6[Penandatanganan Dokumen <br>BAST / Laporan Instalasi]
+        TKN7[Fase 8: Pelatihan Klinis <br> Dokter & Perawat / End-User]
+        TKN8[Pemeliharaan Preventif <br>& Perbaikan Darurat]
+    end
+
+    %% KOLOM 8: PELANGGAN
+    subgraph Swimlane_Pelanggan [Pelanggan / Rumah Sakit & Klinik]
+        PLG1[Penerbitan PO Resmi <br>& Kontrak Penjualan]
+        PLG2[Menerima Peralatan Medis <br>di Ruangan Tujuan]
+        PLG3[Tanda Tangan BAST <br>Sisi Rumah Sakit]
+        PLG4[Transfer Pembayaran Tagihan <br>ke Rekening Distributor]
+    end
+
+    %% HUBUNGAN ALUR PROSES (FLOW LOGIC)
+    MKT1 --> REG1
+    REG1 --> PUR1
+    PUR1 --> PUR2
+    PUR2 --> FIN1
+    FIN1 --> PRN1
+    PRN1 --> TKN1
+    TKN1 --> TKN2
+    
+    TKN2 -- Tidak --> STOP([Cari Vendor Baru]):::endpoint
+    TKN2 -- Ya --> REG2
+    
+    REG2 --> FIN2
+    FIN2 --> REG3
+    REG3 --> PUR3
+    PUR3 --> FIN3
+    FIN3 --> PRN2
+    PRN2 --> GDG1
+    GDG1 --> GDG2
+    
+    GDG2 --> MKT2
+    MKT2 --> PLG1
+    PLG1 --> FIN4
+    
+    FIN4 --> GDG3
+    GDG3 --> TKN3
+    TKN3 --> TKN4
+    
+    TKN4 -- Tidak --> PUR4
+    PUR4 --> PRN3
+    
+    TKN4 -- Ya --> GDG4
+    GDG4 --> PLG2
+    PLG2 --> TKN5
+    TKN5 --> TKN6
+    TKN6 --> PLG3
+    
+    %% Alur Paralel Setelah BAST Ditandatangani
+    PLG3 --> TKN7
+    TKN7 --> TKN8
+    
+    PLG3 --> FIN5
+    FIN5 --> PLG4
+    PLG4 --> FIN6
+
+    %% Menerapkan class pada fase utama
+    class MKT1,PUR2,REG2,PUR3,MKT2,TKN3,GDG4,TKN7 phase;
